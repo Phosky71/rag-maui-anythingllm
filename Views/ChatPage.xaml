@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RagMauiApp.ViewModels"
+             xmlns:models="clr-namespace:RagMauiApp.Models"
+             x:Class="RagMauiApp.Views.ChatPage"
+             x:DataType="vm:ChatViewModel"
+             Title="Chat / Query">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" Padding="8" RowSpacing="6">
+
+        <Picker Grid.Row="0" Title="Selecciona workspace"
+                ItemsSource="{Binding Workspaces}"
+                SelectedItem="{Binding SelectedWorkspace}"
+                ItemDisplayBinding="{Binding Name}" />
+
+        <HorizontalStackLayout Grid.Row="1" Spacing="12" HorizontalOptions="Center">
+            <Label Text="Chat" VerticalOptions="Center" />
+            <Switch IsToggled="{Binding IsChatMode}" />
+            <Label Text="{Binding IsChatMode, StringFormat='{0}'}" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+
+        <Frame Grid.Row="2" Padding="4" CornerRadius="6">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="System Prompt" />
+                <Editor Text="{Binding SystemPrompt}" AutoSize="TextChanges" MaximumHeightRequest="80" />
+                <Button Text="Guardar" Command="{Binding SaveSystemPromptCommand}" HorizontalOptions="End" />
+            </VerticalStackLayout>
+        </Frame>
+
+        <!-- LISTA DE MENSAJES -->
+        <CollectionView x:Name="MessagesView" Grid.Row="3" ItemsSource="{Binding Messages}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <VerticalStackLayout Spacing="8" Padding="5,10">
+
+                        <!-- Caja de Chat. Siempre visible, fondo gris -->
+                        <Frame Padding="12" CornerRadius="8" BorderColor="Gray" HasShadow="False"
+                               BackgroundColor="#E0E0E0">
+                            <!-- El prefijo [User] o [Bot] para diferenciar sin usar Converters -->
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Role, StringFormat='[{0}]'}" FontAttributes="Bold" FontSize="10"
+                                       TextColor="#555555" />
+                                <Label Text="{Binding Content}" TextColor="Black" LineBreakMode="WordWrap" />
+                            </VerticalStackLayout>
+                        </Frame>
+
+                        <!-- Caja de Fuentes (Usando BindableLayout, colapsa si no hay elementos) -->
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Sources}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:SourceChunk">
+                                    <Frame Margin="20,2,0,5" Padding="8" CornerRadius="6" BackgroundColor="#E8F5E9"
+                                           BorderColor="#4CAF50" HasShadow="False">
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="{Binding DocumentName}" FontAttributes="Bold" FontSize="11"
+                                                   TextColor="#2E7D32" />
+                                            <Label Text="{Binding Score, StringFormat='Confianza: {0:F2}'}"
+                                                   FontSize="10" TextColor="#1B5E20" />
+                                            <Label Text="{Binding Text}" FontSize="11" MaxLines="3"
+                                                   LineBreakMode="TailTruncation" TextColor="#333333" />
+                                        </VerticalStackLayout>
+                                    </Frame>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        <Label Grid.Row="4" Text="{Binding StatusMessage}" />
+
+        <Grid Grid.Row="5" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <Entry Grid.Column="0" Placeholder="Escribe..." Text="{Binding UserInput}" />
+            <Button Grid.Column="1" Text="Enviar" Command="{Binding SendMessageCommand}" />
+            <Button Grid.Column="2" Text="Limpiar" Command="{Binding ClearHistoryCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

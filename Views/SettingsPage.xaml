@@ -1,0 +1,72 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RagMauiApp.ViewModels"
+             x:Class="RagMauiApp.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Configuracion">
+
+    <ScrollView>
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+              Padding="16" RowSpacing="12">
+
+            <!-- AnythingLLM Section -->
+            <Label Grid.Row="0" Text="AnythingLLM" FontAttributes="Bold" FontSize="16" />
+
+            <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                <Label Grid.Row="0" Text="URL Base (ej: http://localhost:3001)" FontSize="12" TextColor="Gray" />
+                <Entry Grid.Row="1"
+                       Text="{Binding AnythingLlmUrl}"
+                       Placeholder="http://localhost:3001" />
+
+                <Label Grid.Row="2" Text="API Key" FontSize="12" TextColor="Gray" />
+                <Entry Grid.Row="3"
+                       Text="{Binding ApiKey}"
+                       Placeholder="API Key de AnythingLLM"
+                       IsPassword="True" />
+            </Grid>
+
+            <!-- LM Studio Section -->
+            <Label Grid.Row="2" Text="LM Studio" FontAttributes="Bold" FontSize="16" Margin="0,8,0,0" />
+
+            <Grid Grid.Row="3" RowDefinitions="Auto,Auto" RowSpacing="8">
+                <Label Grid.Row="0" Text="URL Base (ej: http://localhost:1234)" FontSize="12" TextColor="Gray" />
+                <Entry Grid.Row="1"
+                       Text="{Binding LmStudioUrl}"
+                       Placeholder="http://localhost:1234" />
+            </Grid>
+
+            <!-- Default Mode -->
+            <Label Grid.Row="4" Text="Modo predeterminado" FontAttributes="Bold" FontSize="16" Margin="0,8,0,0" />
+
+            <Picker Grid.Row="5"
+                    Title="Seleccionar modo"
+                    SelectedItem="{Binding DefaultMode}">
+                <Picker.Items>
+                    <x:String>chat</x:String>
+                    <x:String>query</x:String>
+                </Picker.Items>
+            </Picker>
+
+            <!-- System Prompt -->
+            <Label Grid.Row="6" Text="System Prompt predeterminado" FontAttributes="Bold" FontSize="16" Margin="0,8,0,0" />
+
+            <Editor Grid.Row="7"
+                    Text="{Binding DefaultSystemPrompt}"
+                    Placeholder="System prompt para el modelo..."
+                    HeightRequest="100"
+                    AutoSize="TextChanges" />
+
+            <!-- Save Button -->
+            <Button Grid.Row="8"
+                    Text="Guardar configuracion"
+                    Command="{Binding SaveSettingsCommand}"
+                    Margin="0,8,0,0" />
+
+            <!-- Status Message -->
+            <Label Grid.Row="9" Text="{Binding StatusMessage}" TextColor="Green" HorizontalOptions="Center" Margin="0,8,0,0"/>
+
+        </Grid>
+    </ScrollView>
+
+</ContentPage>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Shell
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:RagMauiApp.Views"
+    x:Class="RagMauiApp.AppShell"
+    Shell.FlyoutBehavior="Disabled"
+    Title="RagMauiApp">
+
+    <TabBar>
+        <ShellContent Title="Chat"       Route="chat"
+                      ContentTemplate="{DataTemplate views:ChatPage}" />
+        <ShellContent Title="Workspaces" Route="workspaces"
+                      ContentTemplate="{DataTemplate views:WorkspacesPage}" />
+        <ShellContent Title="Documents"  Route="documents"
+                      ContentTemplate="{DataTemplate views:DocumentsPage}" />
+        <ShellContent Title="Settings"   Route="settings"
+                      ContentTemplate="{DataTemplate views:SettingsPage}" />
+    </TabBar>
+</Shell>

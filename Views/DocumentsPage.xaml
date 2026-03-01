@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RagMauiApp.ViewModels"
+             xmlns:models="clr-namespace:RagMauiApp.Models"
+             x:Class="RagMauiApp.Views.DocumentsPage"
+             x:DataType="vm:DocumentsViewModel"
+             Title="Documentos">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="12" RowSpacing="8">
+
+        <!-- Selector workspace -->
+        <Picker Grid.Row="0" Title="Filtrar por workspace"
+                ItemsSource="{Binding Workspaces}"
+                SelectedItem="{Binding SelectedWorkspace}"
+                ItemDisplayBinding="{Binding Name}" />
+
+        <!-- Botones de accion -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="8">
+            <Button Text="Subir documento" Clicked="OnUploadDocumentClicked" />
+            <Button Text="Actualizar embeddings" Command="{Binding UpdateEmbeddingsCommand}" />
+        </HorizontalStackLayout>
+
+        <!-- Mensaje de estado -->
+        <Label Grid.Row="2" Text="{Binding StatusMessage}" TextColor="Gray" FontSize="12" />
+
+                <!-- Lista documentos con Swipe y Menú Contextual -->
+        <CollectionView Grid.Row="3"
+                        ItemsSource="{Binding Documents}"
+                        SelectedItem="{Binding SelectedDocument}"
+                        SelectionMode="Single"
+                        SelectionChanged="OnDocumentSelected"> <!-- NUEVO EVENTO -->
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Document">
+                    
+                    <SwipeView>
+                        <!-- Swipe para Android / iOS -->
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <!-- Estos sí funcionan con CommandParameter en móvil -->
+                                <SwipeItem Text="Mover" BackgroundColor="LightBlue"
+                                           CommandParameter="{Binding .}" 
+                                           Clicked="OnSwipeMoveClicked" />
+                                <SwipeItem Text="Eliminar" BackgroundColor="Red"
+                                           CommandParameter="{Binding .}" 
+                                           Clicked="OnSwipeDeleteClicked" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+
+                        <Frame Margin="0,3" Padding="10" CornerRadius="6" BorderColor="LightGray">
+                            <!-- Menú contextual para Windows -->
+                            <FlyoutBase.ContextFlyout>
+                                <MenuFlyout>
+                                    <!-- SIN COMMAND PARAMETER, usamos la selección global -->
+                                    <MenuFlyoutItem Text="Mover" Clicked="OnMenuMoveClicked" />
+                                    <MenuFlyoutItem Text="Eliminar" Clicked="OnMenuDeleteClicked" />
+                                </MenuFlyout>
+                            </FlyoutBase.ContextFlyout>
+
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                <Label Text="{Binding WorkspaceSlug, StringFormat='Workspace: {0}'}" FontSize="11" TextColor="Gray" />
+                                <Label Text="{Binding Location}" FontSize="10" TextColor="DarkGray" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </SwipeView>
+
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <!-- Busy -->
+        <ActivityIndicator Grid.Row="4" IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+    </Grid>
+</ContentPage>
